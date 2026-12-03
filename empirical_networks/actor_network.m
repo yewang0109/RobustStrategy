@@ -32,9 +32,9 @@ graph_label = labels(task_id);
 k_array = sum(A);
 avg_k = mean(k_array);
 var_k = var(k_array);
-[cate, t1, t2, t3] = f_network_category(A);
+cate = f_network_category(A);
 
 save_name = fullfile(out_dir, sprintf('res_task_%d.mat', task_id));
-save(save_name, 'file_name', 'rel_type', 'graph_label', 'N_total', 'avg_k', 'var_k', 't1', 't2', 't3', 'cate');
+save(save_name, 'file_name', 'rel_type', 'graph_label', 'N_total', 'avg_k', 'var_k', 'cate');
 fprintf('Task %d: %s, %d nodes, category %g\n', task_id, file_name, N_total, cate);
 end

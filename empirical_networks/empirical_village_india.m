@@ -26,9 +26,9 @@ end
 k_array = sum(A_lcc);
 avg_k = mean(k_array);
 var_k = var(k_array);
-[cate, t1, t2, t3] = f_network_category(A_lcc);
+cate = f_network_category(A_lcc);
 
 save_name = fullfile(out_dir, sprintf('res_task_%d.mat', task_id));
-save(save_name, 'file_name', 'rel_type', 'N_lcc', 'avg_k', 'var_k', 't1', 't2', 't3', 'cate');
+save(save_name, 'file_name', 'rel_type', 'N_lcc', 'avg_k', 'var_k', 'cate');
 fprintf('Task %d: %s, %d nodes, category %g\n', task_id, file_name, N_lcc, cate);
 end
