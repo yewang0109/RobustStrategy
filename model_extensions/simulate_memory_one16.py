@@ -27,9 +27,9 @@ DEFAULTS = {
     'cost': 1.0,
     'delta': 0.01,
     'replicates': 1000,
-    'steps': 2_000_000_000,    # 每条轨迹预热后的采样更新数；不是 sweeps
-    'burn_in': 1_000_000,      # 每条轨迹预热100万次节点更新
-    'blocks': 128,            # 每块15,625,000次；分块用于诊断，不增加独立样本
+    'steps': 2_000_000_000,    # Node updates sampled per trajectory after burn-in.
+    'burn_in': 1_000_000,      # Burn-in node updates per trajectory.
+    'blocks': 128,            # Time blocks within each trajectory for diagnostics.
     'seed': 20261006,
     'chunk_steps': 1_000_000,
     'checkpoint_seconds': 30.0,

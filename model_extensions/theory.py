@@ -86,7 +86,7 @@ SOURCE_SHA256 = {'network_calc.py': '4d7a76d5e48740c1c7063bfa1c0674f6f695ce7d9a5
 
 
 def _solve_coalescence_system(matrix, rhs):
-    """调用 SciPy 求解原工具包的方程，不更改方程或时间归一化。"""
+    """Solve the coalescence equations with SciPy using the original time normalization."""
     tolerance_name = 'rtol' if 'rtol' in inspect.signature(spla.bicgstab).parameters else 'tol'
     options = {tolerance_name: 1e-12, 'atol': 1e-12, 'maxiter': 100000}
     solution, info = spla.bicgstab(matrix, rhs, **options)
@@ -306,11 +306,11 @@ def make_graphs():
     for name, graph in graphs.items():
         digest = hashlib.sha256(graph.astype('<f8',copy=False).tobytes()).hexdigest()
         if digest != GRAPH_HASHES[name]:
-            raise ValueError(f'原网络发生变化：{name}')
+            raise ValueError(f'Graph checksum mismatch: {name}')
     return graphs
 
 def make_sample(epsilon, size):
-    """生成网格突变者，并标出其中 16 个角点的位置。"""
+    """Generate the mutant strategy grid and identify its 16 corners."""
     if (not np.isfinite(epsilon) or not EPSILON_MARGIN <= epsilon <= .5-EPSILON_MARGIN
             or type(size) is not int or size < 2):
         raise ValueError('Require 1e-4 <= epsilon <= 0.4999 and integer grid size >= 2')
@@ -322,7 +322,7 @@ def make_sample(epsilon, size):
                 corner_ids=corner_ids, self_c=self_cooperation)
 
 def resident_components(sample, resident):
-    """四种相遇：突变者自身、突变者遇居民、居民遇突变者、居民自身。"""
+    """Compute cooperation rates for the four mutant and resident pairings."""
     resident_id = int(sample['corner_ids'][resident])
     resident_strategy = sample['probabilities'][resident_id]
     paired = np.column_stack(cooperation_rates(sample['probabilities'], resident_strategy))
@@ -330,7 +330,7 @@ def resident_components(sample, resident):
                 resident_against_mutant=paired[:, 1], resident_self=sample['self_c'][resident_id])
 
 def linear_constraints(cooperation, tau, resident_grid_id):
-    """入侵条件 F/c = alpha*(b/c) + beta <= 0。"""
+    """Return alpha and beta for the non-invasion condition F/c = alpha*(b/c) + beta <= 0."""
     t1, t2, t3 = tau
     mm = cooperation['mutant_self']
     mr = cooperation['mutant_against_resident']
@@ -338,7 +338,7 @@ def linear_constraints(cooperation, tau, resident_grid_id):
     rr = cooperation['resident_self']
 
     # F = t1(s_MR-s_RR) + t2(s_RM-s_RR) + t3(s_MM-s_MR-s_RM+s_RR)
-    # mr/rm 表示“自己的合作概率”，收益里的 benefit 因而使用另一方。
+    # In a mixed pair, the mutant earns b*rm - c*mr and the resident earns b*mr - c*rm.
     alpha = t1*(rm-rr) + t2*(mr-rr) + t3*(mm-rm-mr+rr)
     beta = -(t1*(mr-rr) + t2*(rm-rr) + t3*(mm-mr-rm+rr))
     np.testing.assert_allclose([alpha[resident_grid_id], beta[resident_grid_id]], 0, atol=1e-10, rtol=0)
@@ -346,7 +346,7 @@ def linear_constraints(cooperation, tau, resident_grid_id):
     return alpha, beta
 
 def intersect_constraints(alpha, beta, ids, tolerance=1e-10):
-    """在 b/c>1 上求交集，保留空集、无穷上界和单点区间。"""
+    """Intersect the constraints for b/c > 1, allowing empty, singleton, and unbounded intervals."""
     ids = np.asarray(ids, dtype=int)
     a, b = np.asarray(alpha)[ids], np.asarray(beta)[ids]
     if not np.isfinite(a).all() or not np.isfinite(b).all():
@@ -389,7 +389,7 @@ def evaluate_resident(sample, structures, resident, invaders='both', tolerance=1
     records, constraints = [], {}
     for network, structure in structures.items():
         alpha, beta = linear_constraints(components, structure['tau'], resident_gid)
-        # 极小但非零的斜率可能对应很大的有限边界，不能随意按零处理。
+        # A small nonzero slope can give a large finite threshold.
         noise_floor = 256*np.finfo(float).eps*sum(abs(t) for t in structure['tau'])
         ambiguous = ((abs(alpha) > noise_floor) & (abs(alpha) <= tolerance))
         ambiguous |= ((abs(alpha) <= noise_floor) & (abs(beta) > noise_floor)
