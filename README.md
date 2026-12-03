@@ -3,7 +3,7 @@
 DESCRIPTION
 -----------
 
-Code for paper "Robust strategies for iterated games on graphs".
+Code for paper "Robust reactive strategies for iterated games on graphs".
 
 The code is provided for theoretical calculations (written in Matlab R2024a) and numerical simulations (written in Python 3.10).
 
@@ -50,8 +50,12 @@ The model_extensions folder contains the following files for memory-one robustne
 
 --paper_config.json: parameter grids, run lengths, and seed batches used in the paper.
 
+The empirical_networks folder contains the MATLAB code and data download instructions for Extended Data Fig. 1. The original network matrices for Fig. 6 are in `figure6_networks.mat`.
+
 The required Python packages are listed in requirements.txt in the repository root.
 
 NOTE
 -----------
-To run the code, make sure that all files are in the same folder.
+To run the code, keep all files in their original folders.
+
+The scripts can be used directly or with parameter values or calculations adjusted as needed for each figure to reproduce the results reported in the paper.

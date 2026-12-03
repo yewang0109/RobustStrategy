@@ -1,6 +1,6 @@
 function [ha, pos] = tight_subplot(Nh, Nw, gap, marg_h, marg_w)
 
-%[ha, pos] = tight_subplot(行, 列, [上下间距,左右间距],[下边距,上边距 ], [左边距,右边距 ])
+% gap = [vertical horizontal], marg_h = [bottom top], marg_w = [left right].
 
 % tight_subplot creates "subplot" axes with adjustable gaps and margins
 
