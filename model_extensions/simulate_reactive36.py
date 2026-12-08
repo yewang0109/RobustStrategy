@@ -16,26 +16,6 @@ from time import perf_counter
 import numpy as np
 from numba import njit
 
-DEFAULTS = {
-    'networks': ['cycle', 'regular', 'wellmixed'],
-    'epsilon': [0.1, 0.3],
-    'mu': [0.005, 0.01, 0.1],
-    'bc': [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0,
-           6.0, 7.0, 8.0, 9.0, 10.0,
-           12.0, 14.0, 16.0, 18.0, 20.0,
-           25.0, 30.0, 35.0, 40.0],
-    'cost': 1.0,
-    'delta': 0.01,
-    'replicates': 1000,
-    'steps': 2_000_000_000,    # Node updates sampled per trajectory after burn-in.
-    'burn_in': 1_000_000,      # Burn-in node updates per trajectory.
-    'blocks': 128,            # Time blocks within each trajectory for diagnostics.
-    'seed': 20261012,
-    'chunk_steps': 1_000_000,
-    'checkpoint_seconds': 30.0,
-}
-
-
 N = 50
 
 

@@ -2,8 +2,9 @@
 """Portable local entry point for the three published competition models.
 
 Default: a short demonstration, not the sampling effort used in the paper.
-Use --profile paper for the recorded parameter grid and independent seed batches.
-No Slurm or external project files are required. See README.md for examples.
+Example: python simulate.py reactive
+Use --profile paper for the parameter grid and replicate count used in the figures.
+No Slurm or external project files are required.
 """
 from __future__ import annotations
 
@@ -71,14 +72,14 @@ def arguments():
     parser.add_argument("--mu", type=float)
     parser.add_argument("--bc", type=float, help="Benefit-to-cost ratio")
     parser.add_argument("--opponent", type=int, help="Pairwise opponent ID, 0..34")
-    parser.add_argument("--batch", help="Select one named paper seed batch")
+    parser.add_argument("--batch", help="Select a named batch from a custom configuration")
     parser.add_argument("--replicates", type=int, help="Override repeats per selected batch")
     parser.add_argument("--replicate-start", type=int, default=0,
                         help="First replicate index (default 0); seed streams retain this index")
     parser.add_argument("--steps", type=int, help="Override sampled node updates per trajectory")
     parser.add_argument("--burn-in", type=int, help="Override burn-in node updates per trajectory")
     parser.add_argument("--blocks", type=int, help="Override number of equal recording blocks")
-    parser.add_argument("--seed", type=int, help="Custom base seed, replacing the profile's batches")
+    parser.add_argument("--seed", type=int, help="Use a specific base seed for this run")
     parser.add_argument("--chunk-steps", type=int, default=1_000_000)
     parser.add_argument("--checkpoint-seconds", type=float, default=30.0)
     parser.add_argument("--output", type=Path, help="Output directory; reuse the same command to resume")
@@ -102,13 +103,16 @@ def make_plan(args, config):
     if args.profile == "paper":
         networks, errors, mutations, ratios = (spec[key] for key in
                                                ("networks", "epsilon", "mu", "bc"))
-        batches = [dict(batch) for batch in spec["batches"]]
+        if "batches" in spec:
+            batches = [dict(batch) for batch in spec["batches"]]
+        else:
+            batches = [{"name": "paper", "replicates": config["replicates"]}]
         steps, burn, blocks = (config[key] for key in ("steps", "burn_in", "blocks"))
         opponents = list(range(35))
     else:
         networks, errors, mutations = ["cycle"], [0.1 if args.model == "pairwise" else 0.3], [0.01]
         ratios = [3.0 if args.model == "pairwise" else 6.0]
-        batches = [{"name": "demo", "seed": 20261001, "replicates": 2}]
+        batches = [{"name": "demo", "replicates": 2}]
         steps, burn, blocks, opponents = 100_000, 1_000, 4, [0]
     if args.profile == "paper":
         for selected, available, label in [(args.network, networks, "network"),
@@ -149,7 +153,8 @@ def make_plan(args, config):
     if (steps <= 0 or burn < 0 or blocks < 2 or steps % blocks or args.replicate_start < 0
             or args.chunk_steps <= 0 or not np.isfinite(args.checkpoint_seconds)
             or args.checkpoint_seconds < 0
-            or any(batch["replicates"] <= 0 or batch["seed"] < 0 for batch in batches)):
+            or any(type(batch["replicates"]) is not int or batch["replicates"] <= 0
+                   or batch.get("seed", 0) < 0 for batch in batches)):
         raise ValueError("Invalid counts/seeds: require steps>0, burn>=0, blocks>=2 dividing steps, repeats>0")
     if steps * 50 >= 2**63 or steps + burn >= 2**63:
         raise ValueError("Update counts exceed int64 capacity")
@@ -199,8 +204,15 @@ def run(plan, args):
     output = args.output or Path("results") / f"{args.model}_{args.profile}"
     with output_lock(output):
         manifest_path = output / "manifest.json"
-        if manifest_path.exists():
-            if json.loads(manifest_path.read_text()) != manifest:
+        previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
+        # For an unseeded run, save the generated seed and reuse it on restart.
+        saved_seeds = {b["name"]: b["seed"] for b in previous["plan"]["batches"]} if previous else {}
+        for batch in plan["batches"]:
+            if "seed" not in batch:
+                name = batch["name"]
+                batch["seed"] = saved_seeds[name] if name in saved_seeds else np.random.SeedSequence().entropy
+        if previous is not None:
+            if previous != manifest:
                 raise ValueError("Output contains a different configuration/runtime/code; choose a new --output directory")
         else:
             atomic_json(manifest_path, manifest)

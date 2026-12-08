@@ -6,6 +6,7 @@
   "steps": 2000000000,
   "blocks": 128,
   "payoff_refresh_steps": 100000,
+  "replicates": 2000,
   "models": {
     "reactive": {
       "networks": [
@@ -46,27 +47,6 @@
         30.0,
         35.0,
         40.0
-      ],
-      "regular_extra_bc": [
-        45.0,
-        50.0
-      ],
-      "batches": [
-        {
-          "name": "batch1",
-          "seed": 20261006,
-          "replicates": 500
-        },
-        {
-          "name": "batch2",
-          "seed": 20261007,
-          "replicates": 500
-        },
-        {
-          "name": "batch3",
-          "seed": 20261012,
-          "replicates": 1000
-        }
       ]
     },
     "memory": {
@@ -108,18 +88,6 @@
         30.0,
         35.0,
         40.0
-      ],
-      "batches": [
-        {
-          "name": "batch1",
-          "seed": 20261006,
-          "replicates": 1000
-        },
-        {
-          "name": "batch2",
-          "seed": 20261013,
-          "replicates": 1000
-        }
       ]
     },
     "pairwise": {
@@ -136,18 +104,6 @@
         3.0,
         5.0,
         8.0
-      ],
-      "batches": [
-        {
-          "name": "batch1",
-          "seed": 20261011,
-          "replicates": 1000
-        },
-        {
-          "name": "batch3",
-          "seed": 20261015,
-          "replicates": 1000
-        }
       ]
     }
   }

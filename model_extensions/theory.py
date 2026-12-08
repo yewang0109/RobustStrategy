@@ -452,7 +452,7 @@ def run_analysis(args):
         strategy_order=['CC','CD','DC','DD'],effective_probabilities=True,
         formula='F/c = alpha*(b/c)+beta <= 0',domain='b/c > 1',structures=structures,
         scope='First-order weak-selection invasion robustness against the specified finite mutant sets. '
-              'Identical residents are excluded (15 or grid_size**4-1 distinct mutants). '
+              'Mutants identical to the resident are excluded (15 or grid_size**4-1 distinct mutants). '
               'Finite equality endpoints are first-order neutral. This is not recurrent-mutation '
               'abundance, a strict-ESS test, or a proof over a continuous strategy space.',
         source_sha256=SOURCE_SHA256,results=records,elapsed_seconds=time.perf_counter()-started)

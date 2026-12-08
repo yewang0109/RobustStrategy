@@ -38,18 +38,6 @@ NETWORK_NAMES = {'cycle': 'Cycle (k=2)'}
 MODEL_VERSION = 'reactive36-pairwise-allc-cycle-db-v1'
 
 
-CONFIG_KEYS = ['networks', 'epsilon', 'mu', 'bc', 'cost', 'delta',
-               'replicates', 'steps', 'burn_in', 'blocks', 'seed']
-
-
-DEFAULTS = {
-    'networks': ['cycle'], 'epsilon': [0.1], 'mu': [0.01],
-    'bc': [3.0, 5.0, 8.0], 'cost': 1.0, 'delta': 0.01,
-    'replicates': 1000, 'steps': 2_000_000_000, 'burn_in': 1_000_000,
-    'blocks': 128, 'seed': 20261015,
-}
-
-
 def make_strategies(epsilon, grid_size=GRID_SIZE):
     if not 0 < epsilon < .5 or grid_size < 2:
         raise ValueError('Require 0 < epsilon < 0.5 and at least two grid coordinates')
@@ -171,7 +159,7 @@ class Engine:
         self.condition, self.settings = condition, settings
         self.n, self.k = len(W), K
         if condition['network'] != 'cycle':
-            raise ValueError('Figure R9 uses only the cycle')
+            raise ValueError('Supplementary Figure 29 uses only the cycle')
         if (self.W.shape != (self.n, self.n) or self.n < 4 or self.n % 2
                 or not np.array_equal(self.W, self.W.T) or np.any(np.diag(self.W))
                 or not np.all((self.W == 0) | (self.W == 1))
@@ -187,7 +175,7 @@ class Engine:
         if len(visited) != self.n:
             raise ValueError('Cycle must be connected')
         if settings['grid_size'] != GRID_SIZE:
-            raise ValueError('Figure R9 requires the 6 by 6 reactive grid')
+            raise ValueError('Supplementary Figure 29 requires the 6 by 6 reactive grid')
         opponent_id = condition['opponent_id']
         if type(opponent_id) is not int or opponent_id not in OPPONENT_IDS:
             raise ValueError('opponent_id must be 0..34; ALLC versus itself is excluded')
