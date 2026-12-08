@@ -1,4 +1,4 @@
-function f_draw_network_weakly_prosocial(Gr, size)
+function f_draw_network_antisocial(Gr, size)
     % Set random seed to ensure reproducibility
     rng(0); 
     % Plot the network

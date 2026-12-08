@@ -160,7 +160,7 @@ if __name__ == "__main__":
         pool.join()
 
         t2 = time.time()
-        print("b=" + str(b_para) + ",", "rho_c=" + str(rho_c))
+        print("b=" + str(b_para) + ",", "fixation_probability=" + str(rho_c))
         print("Total time:" + (t2 - t1).__str__())
 
     file = "average_regular_n200_k2_alld_with_error_new_w.mat"
