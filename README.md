@@ -48,7 +48,7 @@ The model_extensions folder contains the following files for memory-one robustne
 
 --simulate_pairwise: simulate pairwise competition between $ALLC^{\epsilon}$ and each of the other 35 reactive strategies.
 
---paper_config.json: parameter grids, run lengths, and seed batches used in the paper.
+--paper_config.json: parameter grids, run lengths, and the number of independent trajectories per condition.
 
 The empirical_networks folder contains the MATLAB code and data download instructions for Extended Data Fig. 1. The original network matrices for Fig. 6 are in `figure6_networks.mat`.
 
